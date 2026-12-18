@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UNLIMITED TRAIL — MVP Product &amp; Launch Plan</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #f4f2ed;
+      --surface: #ffffff;
+      --surface-2: #eae6de;
+      --ink: #121312;
+      --muted: #5d605a;
+      --border: #dcd7cd;
+      --accent: #8b1e2d;
+      --accent-soft: #f7ecee;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --dark: #101318;
+      --dark-card: #1a1f26;
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.48;
+      padding-bottom: 84px;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(244, 242, 237, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--ink); color: #fff;
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 13px; letter-spacing: 0.5px;
+    }
+    .brand-title { font-size: 15px; font-weight: 900; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .header-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill.accent { background: var(--accent-soft); border-color: rgba(139,30,45,0.25); color: var(--accent); }
+
+    /* Hero Banner */
+    .hero {
+      margin: 14px 16px 0;
+      background: linear-gradient(135deg, #121312 0%, #24171b 65%, #3b131b 100%);
+      color: #fff;
+      border-radius: var(--radius-xl);
+      padding: 22px 20px;
+      display: grid;
+      gap: 14px;
+    }
+    .hero-kicker { font-size: 11px; letter-spacing: 1.8px; text-transform: uppercase; opacity: 0.78; font-weight: 700; }
+    .hero h1 { font-size: clamp(22px, 4.2vw, 34px); font-weight: 900; letter-spacing: -0.5px; line-height: 1.12; }
+    .hero p { font-size: 13.5px; opacity: 0.9; max-width: 78ch; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hero-badge {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Section Tabs */
+    .nav-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 16px 8px;
+      scrollbar-width: none;
+      position: sticky;
+      top: 61px;
+      z-index: 30;
+      background: rgba(244, 242, 237, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-scroll::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .main { max-width: 1120px; margin: 0 auto; padding: 14px 16px 24px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Grid & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+    .card h2 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .card h3 { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    .kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; }
+    .kpi .val { font-size: 21px; font-weight: 900; margin-top: 2px; }
+
+    .progress-wrap { margin-top: 10px; }
+    .progress-track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 800; font-size: 12px; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Status Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .st-Locked { background: var(--surface-2); color: var(--muted); }
+    .st-Submitted { background: #e0f2fe; color: #0369a1; }
+    .st-Under\ Review { background: var(--warn-soft); color: var(--warn); }
+    .st-Verified { background: var(--ok-soft); color: var(--ok); }
+    .st-Rejected { background: var(--bad-soft); color: var(--bad); }
+
+    /* Filters & Destinations */
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .dest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .dest-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .dest-img { width: 100%; height: 152px; object-fit: cover; background: var(--surface-2); }
+    .dest-body { padding: 13px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .dest-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .dest-code { font-size: 11px; font-weight: 800; color: var(--accent); }
+    .dest-title { font-size: 16px; font-weight: 800; }
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; color: var(--muted); }
+    .meta-tags span { background: var(--surface-2); padding: 3px 8px; border-radius: 7px; }
+    .dest-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
+
+    /* Buttons & Inputs */
+    .btn {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+    /* Map */
+    #map { width: 100%; height: 420px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--dark); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.62);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border-radius: var(--radius-xl); padding: 20px; border: 1px solid var(--border);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+    .notice {
+      background: var(--warn-soft);
+      border: 1px solid #f59e0b55;
+      color: #78350f;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 12.5px;
+      margin-top: 12px;
+    }
+    .cert-box {
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      background: #fffdf9;
+      margin-top: 12px;
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; z-index: 200; transition: transform 0.25s ease;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-mark">UT</div>
+      <div>
+        <div class="brand-title">UNLIMITED TRAIL</div>
+        <div class="brand-sub">Explore. Verify. Collect. Conquer. · Public Launch PWA</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="pill accent" id="headerExplorerId">ID: UT-EXP-...</span>
+      <span class="pill" id="headerProgress">0 / 18 Verified</span>
+      <button class="btn" id="openAuthBtn">Profil / Kirish</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-kicker">Tasdiqlangan MVP Modeli · Public Launch · 18/18 Medal</div>
+    <h1>O‘zbekistonning 18 ta tabiiy maskanini kashf eting</h1>
+    <p>
+      Mustaqil sayohat qilish uchun challenge platformasi. O‘z tezligingizda boring, GPS + foto orqali tashrifni tasdiqlang,
+      raqamli pasportingizda stamp oching va 18/18 natijada <strong>Unlimited Trail Finisher Medal</strong> huquqini qo‘lga kiriting.
+    </p>
+    <div class="hero-badges">
+      <span class="hero-badge">📱 PWA (iOS / Android / Desktop)</span>
+      <span class="hero-badge">📍 GPS (150–250 m) + Foto + Admin Review</span>
+      <span class="hero-badge">🏅 18/18 Finisher ID &amp; Sertifikat</span>
+      <span class="hero-badge">🔒 Bir martalik lokatsiya (HTTPS)</span>
+    </div>
+  </section>
+
+  <!-- 6 Asosiy bo'lim + Admin/Plan navigatsiyasi -->
+  <nav class="nav-scroll" id="navTabs">
+    <button class="tab-btn active" data-tab="passport">01. My Passport</button>
+    <button class="tab-btn" data-tab="map">02. Explore Map</button>
+    <button class="tab-btn" data-tab="destinations">03. Destinations (18)</button>
+    <button class="tab-btn" data-tab="verify">04. Verify Visit</button>
+    <button class="tab-btn" data-tab="achievements">05. Achievements</button>
+    <button class="tab-btn" data-tab="finisher">06. Finisher</button>
+    <button class="tab-btn" data-tab="admin">Admin Panel</button>
+    <button class="tab-btn" data-tab="blueprint">Arxitektura &amp; Launch</button>
+  </nav>
+
+  <main class="main">
+
+    <!-- 01. MY PASSPORT -->
+    <section class="panel active" id="panel-passport">
+      <div class="kpi-strip">
+        <div class="kpi"><div class="lbl">Explorer ID</div><div class="val mono" id="kpiExplorerId">-</div></div>
+        <div class="kpi"><div class="lbl">Verified</div><div class="val" id="kpiVerified">0 / 18</div></div>
+        <div class="kpi"><div class="lbl">Under Review</div><div class="val" id="kpiReview">0</div></div>
+        <div class="kpi"><div class="lbl">Kategoriyalar</div><div class="val" id="kpiCats">0 / 6</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Raqamli Passport</h2>
+          <p class="muted" id="passportUserLine">Ishtirokchi: Mehmon Sayyoh · Rejim: Public Launch PWA</p>
+          <div class="progress-wrap">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:6px;">
+              <span>Umumiy Challenge Progress</span>
+              <span id="passportPct">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="passportBar"></div></div>
+          </div>
+          <div class="dest-actions" style="margin-top:14px;">
+            <button class="btn primary" onclick="switchTab('verify')">Verify Visit</button>
+            <button class="btn" onclick="switchTab('destinations')">18 ta manzil</button>
+            <button class="btn" id="exportJsonBtn">JSON Export</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>1. Mahsulotning asosiy g‘oyasi</h2>
+          <ul style="padding-left:18px;font-size:13.5px;display:grid;gap:5px;">
+            <li>Platformada ro‘yxatdan o‘tish va shaxsiy <strong>Explorer ID</strong> olish</li>
+            <li>18 ta manzil xaritasini ko‘rish va mustaqil sayohat qilish</li>
+            <li>GPS + foto orqali tashrifni tasdiqlash, stamp ochish</li>
+            <li>18/18 natijada <strong>Finisher Medal</strong> olish huquqi</li>
+            <li>Har kim o‘z tezligida, o‘z marshruti va jadvali bilan bajaradi</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <h3>18 ta manzil holati (tezkor ko‘rinish)</h3>
+        <div class="table-wrap" style="margin-top:8px;">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Manzil</th><th>Kategoriya</th><th>Hudud</th><th>Status</th><th>Amal</th></tr>
+            </thead>
+            <tbody id="passportTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. EXPLORE MAP -->
+    <section class="panel" id="panel-map">
+      <div class="card" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div>
+            <h2>02. Explore Map</h2>
+            <p class="muted">Barcha 18 ta manzil, koordinatalar, kategoriyalar va marshrut ma’lumotlari (OpenStreetMap).</p>
+          </div>
+          <div class="filter-row" id="mapCatFilters" style="margin-bottom:0;"></div>
+        </div>
+        <div id="map"></div>
+      </div>
+      <div class="card" id="mapSelectedCard"></div>
+    </section>
+
+    <!-- 03. DESTINATIONS -->
+    <section class="panel" id="panel-destinations">
+      <div class="card" style="margin-bottom:12px;">
+        <h2>03. Destinations (18 locations · 6 categories)</h2>
+        <p class="muted" style="margin-bottom:10px;">
+          Har bir sahifada nomi, foto, koordinatalar, balandlik, murakkablik, mavsum, yo‘l/transport, xavfsizlik eslatmalari va stamp holati mavjud.
+        </p>
+        <div class="filter-row" id="destCatFilters"></div>
+        <div class="filter-row" id="destStatusFilters"></div>
+      </div>
+      <div class="dest-grid" id="destGrid"></div>
+    </section>
+
+    <!-- 04. VERIFY VISIT -->
+    <section class="panel" id="panel-verify">
+      <div class="grid-2">
+        <div class="card">
+          <h2>04. Verify Visit (GPS + Photo)</h2>
+          <p class="muted" style="margin-bottom:12px;">
+            MVPda doimiy GPS kuzatuvi yo‘q — faqat tugma bosilganda bir martalik lokatsiya olinadi (HTTPS).
+          </p>
+          <form id="verifyForm" class="form-grid">
+            <div style="grid-column:1/-1;">
+              <label for="verifyDestSelect">Manzilni tanlang</label>
+              <select id="verifyDestSelect"></select>
+            </div>
+            <div>
+              <label>Latitude</label>
+              <input type="text" id="gpsLat" readonly placeholder="GPS olinmagan" />
+            </div>
+            <div>
+              <label>Longitude</label>
+              <input type="text" id="gpsLng" readonly placeholder="GPS olinmagan" />
+            </div>
+            <div>
+              <label>GPS aniqligi (m)</label>
+              <input type="text" id="gpsAcc" readonly placeholder="≤ 50 m tavsiya" />
+            </div>
+            <div>
+              <label>Manzilgacha masofa (m)</label>
+              <input type="text" id="gpsDist" readonly placeholder="Radius: 150–250 m" />
+            </div>
+            <div style="grid-column:1/-1;">
+              <label for="photoInput">Foto yuklash (kamida 1 ta; oflayn bo‘lsa keyin yuboring)</label>
+              <input type="file" id="photoInput" accept="image/*" capture="environment" />
+              <div id="photoPreviewWrap" style="margin-top:8px;"></div>
+            </div>
+            <div style="grid-column:1/-1;">
+              <label for="visitNote">Izoh / Metadata eslatmasi (ixtiyoriy)</label>
+              <textarea id="visitNote" rows="2" placeholder="Masalan: tonggi chiqish, asl fayl saqlangan..."></textarea>
+            </div>
+            <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn dark" id="btnFetchGps">1. Bir martalik GPS olish</button>
+              <button type="submit" class="btn primary">2. Tasdiqlashga yuborish</button>
+              <button type="button" class="btn" id="btnQueueOffline">Oflayn navbatga saqlash</button>
+            </div>
+          </form>
+          <div id="verifyResultBox" class="notice" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+          <h3>GPS tekshirish qoidalari &amp; Statuslar</h3>
+          <div class="table-wrap" style="margin-bottom:12px;">
+            <table>
+              <thead><tr><th>Parametr</th><th>Tavsiya</th></tr></thead>
+              <tbody>
+                <tr><td>Oddiy lokatsiya radiusi</td><td>150–250 m</td></tr>
+                <tr><td>GPS aniqligi</td><td>50 m yoki yaxshiroq</td></tr>
+                <tr><td>Foto</td><td>Kamida 1 ta</td></tr>
+                <tr><td>GPS yozuvi</td><td>Latitude + Longitude</td></tr>
+                <tr><td>Tashrif vaqti</td><td>Sana va vaqt</td></tr>
+                <tr><td>Yakuniy qaror</td><td>Avtomatik yoki admin</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Status</th><th>Ma’nosi</th></tr></thead>
+              <tbody>
+                <tr><td><span class="badge st-Locked">Locked</span></td><td>Hali tashrif qilinmagan</td></tr>
+                <tr><td><span class="badge st-Submitted">Submitted</span></td><td>Tasdiqlashga yuborilgan</td></tr>
+                <tr><td><span class="badge st-Under\ Review">Under Review</span></td><td>Tekshirilmoqda</td></tr>
+                <tr><td><span class="badge st-Verified">Verified</span></td><td>Tashrif tasdiqlangan</td></tr>
+                <tr><td><span class="badge st-Rejected">Rejected</span></td><td>Tasdiqlanmagan</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card" style="margin-top:12px;background:var(--bg);">
+            <h3>Oflayn navbat (Internet bo‘lmagan joylar)</h3>
+            <p class="muted" id="offlineQueueInfo">Navbatda 0 ta tashrif bor.</p>
+            <button class="btn dark" id="btnSyncOffline" style="margin-top:8px;">Internet keldi — Sync qilish</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. ACHIEVEMENTS -->
+    <section class="panel" id="panel-achievements">
+      <div class="card" style="margin-bottom:12px;">
+        <h2>05. Achievements &amp; Stamps (6 Kategoriya · 3/3 har biri)</h2>
+        <p class="muted">Har bir kategoriyada 3 ta manzil mavjud. Medal uchun barcha 6 kategoriya 3/3 bo‘lishi kerak.</p>
+      </div>
+      <div class="grid-3" id="categoryProgressGrid"></div>
+    </section>
+
+    <!-- 06. FINISHER -->
+    <section class="panel" id="panel-finisher">
+      <div class="card">
+        <h2>06. Finisher Tizimi (18/18 Medal)</h2>
+        <p class="muted">
+          Tartib: 18/18 Verified → Har kategoriya 3/3 → Admin yakuniy tekshiruv → Finisher ID (<span class="mono">UT-2026-00001</span>) → Elektron sertifikat → Medal buyurtmasi.
+        </p>
+        <div class="notice">
+          <strong>Medal siyosati:</strong> Medal avtomatik ravishda bepul deb va’da qilinmaydi; challenge narxiga kiritilishi yoki alohida to‘lov bilan olinishi mumkin. 18/18 natija medal olish huquqini beradi.
+        </div>
+        <div id="finisherChecklist" style="margin-top:14px;display:grid;gap:8px;"></div>
+
+        <form id="medalOrderForm" class="form-grid" style="margin-top:16px;">
+          <div>
+            <label for="orderFullName">F.I.SH.</label>
+            <input type="text" id="orderFullName" required placeholder="Masalan: Jasur Karimov" />
+          </div>
+          <div>
+            <label for="orderPhone">Telefon raqam</label>
+            <input type="tel" id="orderPhone" required placeholder="+998 90 123 45 67" />
+          </div>
+          <div style="grid-column:1/-1;">
+            <label for="orderCity">Yetkazib berish shahri / manzili</label>
+            <input type="text" id="orderCity" required placeholder="Toshkent / Samarqand / ..." />
+          </div>
+          <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn primary" id="btnOrderMedal" disabled>Medal buyurtmasini yuborish</button>
+            <button type="button" class="btn dark" id="btnPrintCert" disabled>Elektron sertifikat (Chop etish)</button>
+          </div>
+        </form>
+
+        <div class="cert-box" id="certificateBox">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div>
+              <div class="dest-code">UNLIMITED TRAIL · OFFICIAL FINISHER CERTIFICATE</div>
+              <h3 id="certHolderName" style="font-size:22px;margin-top:4px;">Explorer</h3>
+            </div>
+            <div class="pill accent mono" id="certId">UT-2026-PENDING</div>
+          </div>
+          <p class="muted" id="certStatusText" style="margin-top:8px;">
+            18/18 Verified holatga yetilgach, administrator tasdig‘i bilan Finisher ID faollashadi.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section class="panel" id="panel-admin">
+      <div class="card" style="margin-bottom:12px;">
+        <h2>Administrator Paneli (Ichki boshqaruv markazi)</h2>
+        <p class="muted">
+          Yangi foydalanuvchilar, GPS/foto tekshiruvi, tashrifni tasdiqlash/rad etish, manzil qo‘shish/tahrirlash, 18/18 tekshiruvi, Finisher ID, medal buyurtmalari va Audit Log.
+        </p>
+        <div class="dest-actions" style="margin-top:10px;">
+          <button class="btn primary" id="btnAddDestModal">+ Yangi manzil qo‘shish</button>
+          <button class="btn" id="btnDemoVerifyAll">Demo: 18/18 ni tekshirishga tayyorlash</button>
+          <button class="btn bad" id="btnResetDemo">Demo ma’lumotlarni tozalash</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <h3>Tashrif urinishlari (Visits &amp; Verification Queue)</h3>
+        <div class="table-wrap" style="margin-top:8px;">
+          <table>
+            <thead><tr><th>Visit ID</th><th>User</th><th>Manzil</th><th>GPS / Foto</th><th>Status</th><th>Qaror</th></tr></thead>
+            <tbody id="adminVisitsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Medal Buyurtmalari (Medal Orders)</h3>
+          <div class="table-wrap" style="margin-top:8px;">
+            <table>
+              <thead><tr><th>Order</th><th>Ishtirokchi</th><th>Finisher ID</th><th>Holat</th></tr></thead>
+              <tbody id="adminOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Audit Log (Qarorlar tarixi)</h3>
+          <div class="table-wrap" style="margin-top:8px;">
+            <table>
+              <thead><tr><th>Vaqt</th><th>Admin</th><th>Harakat</th></tr></thead>
+              <tbody id="adminAuditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE & PUBLIC LAUNCH -->
+    <section class="panel" id="panel-blueprint">
+      <div class="grid-2">
+        <div class="card">
+          <h2>6. Texnik arxitektura</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Qism</th><th>Texnologiya</th></tr></thead>
+              <tbody>
+                <tr><td>Frontend</td><td>Next.js (MVP PWA demo: Single-file HTML)</td></tr>
+                <tr><td>Dizayn</td><td>Tailwind CSS</td></tr>
+                <tr><td>Backend</td><td>Custom API</td></tr>
+                <tr><td>Database</td><td>PostgreSQL</td></tr>
+                <tr><td>Xarita</td><td>OpenStreetMap asosidagi xarita</td></tr>
+                <tr><td>Authentication</td><td>Telefon yoki email</td></tr>
+                <tr><td>Photo upload</td><td>Himoyalangan fayl ombori</td></tr>
+                <tr><td>Admin panel</td><td>Web dashboard</td></tr>
+                <tr><td>Hosting</td><td>O‘zbekistondagi mos infratuzilma</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Database jadvallari</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Jadval</th><th>Vazifasi</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">Users</td><td>Ishtirokchilar</td></tr>
+                <tr><td class="mono">Categories</td><td>6 ta kategoriya</td></tr>
+                <tr><td class="mono">Destinations</td><td>18 ta manzil</td></tr>
+                <tr><td class="mono">Visits</td><td>Tashrif urinishlari</td></tr>
+                <tr><td class="mono">Verification</td><td>GPS va foto tekshiruvi</td></tr>
+                <tr><td class="mono">Achievements</td><td>Passport progress</td></tr>
+                <tr><td class="mono">Finisher</td><td>Yakuniy natija</td></tr>
+                <tr><td class="mono">Medal Orders</td><td>Medal buyurtmalari</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <h2>7. Public Launch strategiyasi &amp; Huquqiy eslatma</h2>
+        <p class="muted">
+          Platforma ommaviy startga mo‘ljallangan; boshlashdan oldin kichik texnik sinov o‘tkaziladi.
+          GPS soxtalashtirilishi mumkinligi sababli surat, aniqlik, vaqt va qo‘lda tekshiruv birga ishlaydi.
+        </p>
+        <div class="notice">
+          <strong>Muhim huquqiy masala:</strong> Ism, telefon, surat va joylashuv ma’lumotlari O‘zbekistonning shaxsiy ma’lumotlar to‘g‘risidagi qonuni (jumladan 2026-yilgi o‘zgartirishlar) asosida saqlash joyi, baza ro‘yxati, xorijiy servislar va rozilik mexanizmi bo‘yicha yurist bilan tekshirilishi shart.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Ishtirokchi profili (Auth)</h3>
+        <button class="btn" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <form id="authForm" class="form-grid">
+        <div>
+          <label for="authName">Ism / Familiya</label>
+          <input type="text" id="authName" required />
+        </div>
+        <div>
+          <label for="authContact">Telefon yoki Email</label>
+          <input type="text" id="authContact" required placeholder="+998 90 ... yoki name@mail.uz" />
+        </div>
+        <div style="grid-column:1/-1;">
+          <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:600;">
+            <input type="checkbox" id="authConsent" style="width:auto;" required />
+            Shaxsiy ma’lumotlarni (bir martalik GPS va foto) Verify Visit maqsadida qayta ishlashga roziman.
+          </label>
+        </div>
+        <div style="grid-column:1/-1;display:flex;gap:8px;">
+          <button type="submit" class="btn primary">Saqlash</button>
+          <button type="button" class="btn" onclick="closeModal('authModal')">Bekor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Destination Detail / Edit Modal -->
+  <div class="modal-backdrop" id="destModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="destModalTitle">Manzil</h3>
+        <button class="btn" onclick="closeModal('destModal')">✕</button>
+      </div>
+      <div id="destModalContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "unlimited_trail_mvp_v1";
+
+    const CATEGORIES = [
+      "3000+ Peaks",
+      "Forests",
+      "Waterfalls",
+      "2000+ Peaks",
+      "Lakes",
+      "Caves"
+    ];
+
+    const DEFAULT_DESTINATIONS = [
+      { id: 1, code: "01", name: "Katta Chimyon", category: "3000+ Peaks", region: "Toshkent viloyati", elevation: "3,309 m", difficulty: "Qiyin", season: "Iyun–Sentyabr", radius: 220, lat: 41.4945, lng: 70.0566, transport: "Toshkentdan Chimyon kurortigacha avto/mashina, keyin piyoda marshrut.", safety: "Balandlikda ob-havo tez o‘zgaradi; suv va shamolga qarshi kiyim oling.", desc: "O‘zbekistonning eng taniqli 3000+ cho‘qqilaridan biri.", img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=70" },
+      { id: 2, code: "02", name: "Boboytog‘", category: "3000+ Peaks", region: "Toshkent viloyati", elevation: "3,555 m", difficulty: "Qiyin", season: "Iyul–Sentyabr", radius: 240, lat: 41.3960, lng: 70.4020, transport: "Chotqol yo‘nalishi bo‘yicha tayanch nuqtagacha transport.", safety: "Uzoq masofa va qoyali qismlar; guruh bilan yurish tavsiya etiladi.", desc: "Chotqol tizmasidagi yuksak cho‘qqi.", img: "https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?auto=format&fit=crop&w=800&q=70" },
+      { id: 3, code: "03", name: "Peak Oxotnichiy", category: "3000+ Peaks", region: "Toshkent viloyati", elevation: "3,099 m", difficulty: "Qiyin", season: "Iyun–Oktyabr", radius: 200, lat: 41.5200, lng: 70.0900, transport: "Beldersoy atrofidagi yo‘l orqali boshlanish nuqtasi.", safety: "Tik nishablar bor; trekking tayoqchalari va GPS treking tavsiya etiladi.", desc: "Beldersoy yaqinidagi texnik 3000+ cho‘qqi.", img: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=70" },
+
+      { id: 4, name: "So‘qoq o‘rmoni", category: "Forests", region: "Toshkent viloyati", elevation: "1,450 m", difficulty: "Oson", season: "Aprel–Oktyabr", radius: 200, lat: 41.2360, lng: 69.8180, transport: "Parkent / So‘qoq yo‘nalishi bo‘yicha avtotransport.", safety: "Soy bo‘yida sirpanchiq toshlardan ehtiyot bo‘ling.", desc: "Salqin o‘rmon so‘qmoqlari va dam olish maskani.", img: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=70" },
+      { id: 5, name: "Lashkarak o‘rmoni", category: "Forests", region: "Toshkent viloyati", elevation: "1,650 m", difficulty: "O‘rta", season: "May–Oktyabr", radius: 220, lat: 40.9160, lng: 70.2050, transport: "Angren / Lashkarak yo‘li orqali.", safety: "Aloqa cheklangan hududlar uchrashi mumkin; oflayn karta yuklang.", desc: "Sokin va zich tabiiy o‘rmon hududi.", img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=70" },
+      { id: 6, name: "Ispay", category: "Forests", region: "Toshkent viloyati", elevation: "1,720 m", difficulty: "O‘rta", season: "May–Sentyabr", radius: 220, lat: 41.7300, lng: 70.1800, transport: "Chorvoq / Pskem yo‘nalishi (zarur hollarda ruxsatnomani tekshiring).", safety: "Chegara yaqinidagi hududlar qoidalariga rioya qiling.", desc: "Tog‘ bag‘ridagi yam-yashil o‘rmon massivi.", img: "https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=800&q=70" },
+
+      { id: 7, name: "Obipar sharsharasi", category: "Waterfalls", region: "Toshkent viloyati", elevation: "Sharshara", difficulty: "O‘rta", season: "May–Avgust", radius: 180, lat: 41.4500, lng: 70.1100, transport: "Tog‘ qishloq yo‘llari va piyoda o‘tish.", safety: "Sharshara yaqinidagi toshlar nam bo‘ladi; xavfsiz masofada turing.", desc: "Bahor-yoz oylarida to‘lib oquvchi sharshara.", img: "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=800&q=70" },
+      { id: 8, name: "Lashkarak sharsharasi", category: "Waterfalls", region: "Toshkent viloyati", elevation: "Sharshara", difficulty: "Oson", season: "Aprel–Iyul", radius: 180, lat: 40.9050, lng: 70.2150, transport: "Lashkarak vodiysi kirishidan piyoda.", safety: "Sel mavsumida kirishni tekshiring.", desc: "Qulay va go‘zal tog‘ sharsharasi.", img: "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=800&q=70" },
+      { id: 9, name: "Paltau sharsharasi", category: "Waterfalls", region: "Toshkent viloyati", elevation: "38 m", difficulty: "Oson", season: "May–Sentyabr", radius: 190, lat: 41.5730, lng: 70.0970, transport: "Chorvoq sohilidan piyoda marshrut.", safety: "Qoyatosh tushish xavfi bor joylarda to‘xtamang.", desc: "38 metr balandlikdan tushuvchi mashhur sharshara.", img: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=800&q=70" },
+
+      { id: 10, name: "Kichik Chimyon", category: "2000+ Peaks", region: "Toshkent viloyati", elevation: "2,097 m", difficulty: "O‘rta", season: "Aprel–Noyabr", radius: 190, lat: 41.5150, lng: 70.0150, transport: "Chimyon dovoni / kurort hududidan boshlanadi.", safety: "Yaxshi poyabzal va kamida 1.5 L suv oling.", desc: "Bir kunlik trek uchun eng ommabop 2000+ cho‘qqi.", img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=70" },
+      { id: 11, name: "Syurenota", category: "2000+ Peaks", region: "Toshkent viloyati", elevation: "2,042 m", difficulty: "O‘rta", season: "May–Oktyabr", radius: 200, lat: 41.2400, lng: 69.9200, transport: "Parkent / Kumushkon yo‘nalishi.", safety: "Shamolli qirlarda bosh kiyim tavsiya etiladi.", desc: "Keng panoramali qoyali cho‘qqi.", img: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=800&q=70" },
+      { id: 12, name: "Ko‘kbet", category: "2000+ Peaks", region: "Toshkent viloyati", elevation: "2,250 m", difficulty: "O‘rta", season: "May–Oktyabr", radius: 210, lat: 41.3200, lng: 70.1500, transport: "Tog‘ yo‘llari va mahalliy yo‘riqnoma.", safety: "Qorong‘i tushishidan oldin pastga qayting.", desc: "Yashil qirlar va balandlik manzaralari.", img: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=70" },
+
+      { id: 13, name: "Urungach (Nefrit ko‘li)", category: "Lakes", region: "Toshkent viloyati", elevation: "1,227 m", difficulty: "O‘rta", season: "Iyun–Oktyabr", radius: 180, lat: 41.8390, lng: 70.2330, transport: "Ugam-Chotqol yo‘nalishi bo‘yicha.", safety: "Ko‘lda cho‘milish qoidalariga rioya qiling; chiqindi qoldirmang.", desc: "Zumrad rangli noyob tog‘ ko‘li.", img: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=70" },
+      { id: 14, name: "Badak ko‘li", category: "Lakes", region: "Toshkent viloyati", elevation: "1,700 m", difficulty: "Qiyin", season: "Iyul–Sentyabr", radius: 220, lat: 41.8800, lng: 70.3500, transport: "Uzoq tog‘ marshruti; ruxsatnoma va vaqt rejasini tekshiring.", safety: "Past haroratga tayyor bo‘ling.", desc: "Baland tog‘ bag‘ridagi moviy ko‘l.", img: "https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=800&q=70" },
+      { id: 15, name: "Aydarko‘l", category: "Lakes", region: "Jizzax viloyati", elevation: "Ko‘l", difficulty: "Oson", season: "Mart–Noyabr", radius: 250, lat: 40.9100, lng: 67.1500, transport: "Jizzax / Forish yo‘nalishi bo‘yicha avtomobil.", safety: "Quyoshdan himoya va ichimlik suvi oling.", desc: "Keng ufq va sokin suv bo‘yi hududi.", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=70" },
+
+      { id: 16, name: "Paltau g‘ori", category: "Caves", region: "Toshkent viloyati", elevation: "G‘or", difficulty: "Oson", season: "May–Oktyabr", radius: 160, lat: 41.5750, lng: 70.0950, transport: "Paltau darasi marshruti bo‘ylab.", safety: "Fonarcha (fener) va mustahkam poyabzal shart.", desc: "Tabiiy qoyatosh g‘ori.", img: "https://images.unsplash.com/photo-1504870712357-65ea720d6078?auto=format&fit=crop&w=800&q=70" },
+      { id: 17, name: "Peshag‘or g‘ori", category: "Caves", region: "Jizzax viloyati", elevation: "G‘or", difficulty: "O‘rta", season: "Yil davomida", radius: 170, lat: 39.8700, lng: 68.1200, transport: "Zomin / Peshag‘or yo‘nalishi.", safety: "Ichkarida yolg‘iz chuqur kirmang.", desc: "Keng g‘or yo‘lagi va tarixiy maskan.", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=70" },
+      { id: 18, name: "Hazrati Dovud g‘ori", category: "Caves", region: "Samarqand viloyati", elevation: "G‘or", difficulty: "O‘rta", season: "Yil davomida", radius: 200, lat: 39.4600, lng: 66.5200, transport: "Samarqanddan Urgut / Omonqo‘ton yo‘nalishi.", safety: "Zinapoyalarda ehtiyot bo‘ling.", desc: "Tog‘ bag‘ridagi mashhur g‘or.", img: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=70" }
+    ];
+
+    function createInitialState() {
+      const statuses = {};
+      DEFAULT_DESTINATIONS.forEach(d => { statuses[d.id] = "Locked"; });
+      return {
+        user: {
+          explorerId: "UT-EXP-" + Math.floor(10000 + Math.random() * 89999),
+          name: "Mehmon Sayyoh",
+          contact: "",
+          consent: false
+        },
+        destinations: DEFAULT_DESTINATIONS,
+        statuses,
+        visits: [],
+        offlineQueue: [],
+        orders: [],
+        finisherId: null,
+        auditLog: [
+          { time: new Date().toLocaleString("uz-UZ"), admin: "System", action: "MVP Public Launch PWA initialized (18 destinations)" }
+        ]
+      };
+    }
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.destinations) || parsed.destinations.length !== 18) return createInitialState();
+        return parsed;
+      } catch {
+        return createInitialState();
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function addAudit(action, admin = "Admin") {
+      state.auditLog.unshift({ time: new Date().toLocaleString("uz-UZ"), admin, action });
+      state.auditLog = state.auditLog.slice(0, 60);
+    }
+
+    // Telegram WebApp integration
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe?.user;
+      if (u && state.user.name === "Mehmon Sayyoh") {
+        state.user.name = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Explorer";
+        saveState();
+      }
+    }
+
+    // Navigation
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${tab}`));
+      if (tab === "map") initMap();
+      renderAll();
+    }
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Haversine distance in meters
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = x => (x * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // Filters state
+    let destCatFilter = "All";
+    let destStatusFilter = "All";
+    let mapCatFilter = "All";
+    let currentGps = null;
+    let currentPhotoData = null;
+    let mapObj = null;
+    let mapMarkers = [];
+
+    function getVerifiedCount() {
+      return state.destinations.filter(d => state.statuses[d.id] === "Verified").length;
+    }
+
+    function getCategoryStats() {
+      return CATEGORIES.map(cat => {
+        const items = state.destinations.filter(d => d.category === cat);
+        const verified = items.filter(d => state.statuses[d.id] === "Verified").length;
+        return { cat, total: items.length, verified };
+      });
+    }
+
+    function syncFinisherStatus() {
+      const catStats = getCategoryStats();
+      const allVerified = getVerifiedCount() === 18 && catStats.every(c => c.verified === c.total);
+      if (allVerified && !state.finisherId) {
+        state.finisherId = "UT-2026-00001";
+        addAudit(`Finisher ID ${state.finisherId} berildi (${state.user.explorerId})`, "System");
+      } else if (!allVerified) {
+        state.finisherId = null;
+      }
+      return allVerified;
+    }
+
+    function renderAll() {
+      const allVerified = syncFinisherStatus();
+      const verifiedCount = getVerifiedCount();
+      const reviewCount = state.destinations.filter(d => state.statuses[d.id] === "Under Review" || state.statuses[d.id] === "Submitted").length;
+      const catsDone = getCategoryStats().filter(c => c.verified === c.total && c.total > 0).length;
+      const pct = Math.round((verifiedCount / 18) * 100);
+
+      document.getElementById("headerExplorerId").textContent = `ID: ${state.user.explorerId}`;
+      document.getElementById("headerProgress").textContent = `${verifiedCount} / 18 Verified`;
+      document.getElementById("kpiExplorerId").textContent = state.user.explorerId;
+      document.getElementById("kpiVerified").textContent = `${verifiedCount} / 18`;
+      document.getElementById("kpiReview").textContent = String(reviewCount);
+      document.getElementById("kpiCats").textContent = `${catsDone} / 6`;
+      document.getElementById("passportUserLine").textContent = `Ishtirokchi: ${state.user.name} · ${state.user.contact || "Kontakt kiritilmagan"} · Public Launch PWA`;
+      document.getElementById("passportPct").textContent = `${pct}%`;
+      document.getElementById("passportBar").style.width = `${pct}%`;
+
+      renderPassportTable();
+      renderDestinationFilters();
+      renderDestinations();
+      renderVerifySelect();
+      renderAchievements();
+      renderFinisher(allVerified);
+      renderAdmin();
+      updateOfflineInfo();
+      updateMapMarkers();
+    }
+
+    function renderPassportTable() {
+      const tbody = document.getElementById("passportTableBody");
+      tbody.innerHTML = state.destinations.map(d => {
+        const st = state.statuses[d.id] || "Locked";
+        return `
+          <tr>
+            <td class="mono">${d.code}</td>
+            <td><strong>${d.name}</strong></td>
+            <td>${d.category}</td>
+            <td>${d.region}</td>
+            <td><span class="badge st-${st.replace(/ /g, "\ ")}">${st}</span></td>
+            <td><button class="btn" onclick="openDestDetail(${d.id})">Ko‘rish</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderDestinationFilters() {
+      const catEl = document.getElementById("destCatFilters");
+      const cats = ["All", ...CATEGORIES];
+      catEl.innerHTML = cats.map(c => `<button class="chip ${destCatFilter === c ? "active" : ""}" onclick="setDestCat('${c.replace(/'/g, "\'")}')">${c}</button>`).join("");
+
+      const stEl = document.getElementById("destStatusFilters");
+      const sts = ["All", "Locked", "Submitted", "Under Review", "Verified", "Rejected"];
+      stEl.innerHTML = sts.map(s => `<button class="chip ${destStatusFilter === s ? "active" : ""}" onclick="setDestStatus('${s}')">${s}</button>`).join("");
+
+      const mapEl = document.getElementById("mapCatFilters");
+      mapEl.innerHTML = cats.map(c => `<button class="chip ${mapCatFilter === c ? "active" : ""}" onclick="setMapCat('${c.replace(/'/g, "\'")}')">${c}</button>`).join("");
+    }
+
+    function setDestCat(c) { destCatFilter = c; renderAll(); }
+    function setDestStatus(s) { destStatusFilter = s; renderAll(); }
+    function setMapCat(c) { mapCatFilter = c; renderAll(); }
+
+    function renderDestinations() {
+      const list = state.destinations.filter(d => {
+        if (destCatFilter !== "All" && d.category !== destCatFilter) return false;
+        if (destStatusFilter !== "All" && state.statuses[d.id] !== destStatusFilter) return false;
+        return true;
+      });
+      const grid = document.getElementById("destGrid");
+      grid.innerHTML = list.map(d => {
+        const st = state.statuses[d.id] || "Locked";
+        return `
+          <article class="dest-card">
+            <img class="dest-img" src="${d.img}" alt="${d.name}" loading="lazy" />
+            <div class="dest-body">
+              <div class="dest-top">
+                <div>
+                  <div class="dest-code">${d.code} · ${d.category}</div>
+                  <div class="dest-title">${d.name}</div>
+                </div>
+                <span class="badge st-${st.replace(/ /g, "\ ")}">${st}</span>
+              </div>
+              <div class="meta-tags">
+                <span>${d.region}</span>
+                <span>${d.elevation}</span>
+                <span>${d.difficulty}</span>
+                <span>R: ${d.radius} m</span>
+              </div>
+              <p class="muted">${d.desc}</p>
+              <div class="dest-actions">
+                <button class="btn" onclick="openDestDetail(${d.id})">Batafsil</button>
+                <button class="btn primary" onclick="startVerifyFor(${d.id})">Verify Visit</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openDestDetail(id) {
+      const d = state.destinations.find(x => x.id === id);
+      if (!d) return;
+      const st = state.statuses[d.id] || "Locked";
+      document.getElementById("destModalTitle").textContent = `${d.code}. ${d.name}`;
+      document.getElementById("destModalContent").innerHTML = `
+        <img src="${d.img}" alt="${d.name}" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:12px;" />
+        <div class="meta-tags" style="margin-bottom:10px;">
+          <span class="badge st-${st.replace(/ /g, "\ ")}">${st}</span>
+          <span>${d.category}</span>
+          <span>${d.region}</span>
+          <span>Balandlik: ${d.elevation}</span>
+          <span>Murakkablik: ${d.difficulty}</span>
+          <span>Mavsum: ${d.season}</span>
+          <span class="mono">GPS: ${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}</span>
+          <span>Radius: ${d.radius} m</span>
+        </div>
+        <p style="margin-bottom:10px;">${d.desc}</p>
+        <p class="muted" style="margin-bottom:8px;"><strong>Yo‘l va transport:</strong> ${d.transport}</p>
+        <p class="muted" style="margin-bottom:14px;"><strong>Xavfsizlik eslatmalari:</strong> ${d.safety}</p>
+        <div class="dest-actions">
+          <button class="btn primary" onclick="closeModal('destModal');startVerifyFor(${d.id})">GPS + Foto tasdiqlash</button>
+          <button class="btn" onclick="closeModal('destModal')">Yopish</button>
+        </div>
+      `;
+      document.getElementById("destModal").classList.add("open");
+    }
+
+    function startVerifyFor(id) {
+      document.getElementById("verifyDestSelect").value = String(id);
+      currentGps = null;
+      document.getElementById("gpsLat").value = "";
+      document.getElementById("gpsLng").value = "";
+      document.getElementById("gpsAcc").value = "";
+      document.getElementById("gpsDist").value = "";
+      switchTab("verify");
+    }
+
+    function renderVerifySelect() {
+      const sel = document.getElementById("verifyDestSelect");
+      const prev = sel.value;
+      sel.innerHTML = state.destinations.map(d => `<option value="${d.id}">${d.code}. ${d.name} (${d.category} · ${state.statuses[d.id]})</option>`).join("");
+      if (prev) sel.value = prev;
+    }
+
+    // One-shot GPS
+    document.getElementById("btnFetchGps").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showToast("Brauzer geolokatsiyani qo‘llab-quvvatlamaydi");
+        return;
+      }
+      const id = Number(document.getElementById("verifyDestSelect").value);
+      const dest = state.destinations.find(d => d.id === id);
+      showToast("Bir martalik GPS olinmoqda...");
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const acc = Math.round(pos.coords.accuracy || 0);
+          const dist = Math.round(haversineMeters(lat, lng, dest.lat, dest.lng));
+          currentGps = { lat, lng, acc, dist, ts: new Date().toISOString() };
+          document.getElementById("gpsLat").value = lat.toFixed(6);
+          document.getElementById("gpsLng").value = lng.toFixed(6);
+          document.getElementById("gpsAcc").value = `${acc} m`;
+          document.getElementById("gpsDist").value = `${dist} m`;
+          showToast("GPS qayd etildi");
+        },
+        err => {
+          showToast(`GPS xatosi: ${err.message}`);
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    });
+
+    document.getElementById("photoInput").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) { currentPhotoData = null; return; }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        currentPhotoData = { name: file.name, size: file.size, dataUrl: ev.target.result };
+        document.getElementById("photoPreviewWrap").innerHTML = `<img src="${ev.target.result}" style="max-height:170px;border-radius:10px;border:1px solid var(--border);" />`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function buildVisitPayload(dest, isOffline = false) {
+      const note = document.getElementById("visitNote").value.trim();
+      const withinRadius = currentGps ? currentGps.dist <= dest.radius : false;
+      const goodAccuracy = currentGps ? currentGps.acc <= 50 : false;
+      const hasPhoto = Boolean(currentPhotoData);
+
+      let status = "Under Review";
+      let reason = "Admin qo‘lda tekshiradi";
+      if (!hasPhoto) {
+        status = "Rejected";
+        reason = "Kamida 1 ta foto talab qilinadi";
+      } else if (isOffline || !currentGps) {
+        status = "Under Review";
+        reason = "Oflayn / GPS to‘liq emas — admin tekshiruvi";
+      } else if (withinRadius && goodAccuracy) {
+        status = "Verified";
+        reason = "Avtomatik tasdiq (radius & aniqlik mos)";
+      } else {
+        reason = `Radius/aniqlik tekshiruvi (${currentGps.dist}m / ±${currentGps.acc}m)`;
+      }
+
+      return {
+        visitId: "VST-" + Math.floor(100000 + Math.random() * 899999),
+        destId: dest.id,
+        destName: dest.name,
+        user: state.user.name,
+        explorerId: state.user.explorerId,
+        gps: currentGps,
+        photoName: currentPhotoData ? currentPhotoData.name : null,
+        photoData: currentPhotoData ? currentPhotoData.dataUrl : null,
+        note,
+        status,
+        reason,
+        createdAt: new Date().toLocaleString("uz-UZ")
+      };
+    }
+
+    document.getElementById("verifyForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!state.user.consent) {
+        showToast("Avval Profil / Kirish oynasida rozilik bering");
+        document.getElementById("authModal").classList.add("open");
+        return;
+      }
+      const id = Number(document.getElementById("verifyDestSelect").value);
+      const dest = state.destinations.find(d => d.id === id);
+      const visit = buildVisitPayload(dest, false);
+      state.visits.unshift(visit);
+      state.statuses[dest.id] = visit.status;
+      addAudit(`Visit ${visit.visitId} (${dest.name}) → ${visit.status} (${visit.reason})`, state.user.name);
+      saveState();
+      renderAll();
+
+      const box = document.getElementById("verifyResultBox");
+      box.style.display = "block";
+      box.innerHTML = `<strong>${visit.visitId}</strong> · Status: <strong>${visit.status}</strong> — ${visit.reason}`;
+      showToast(`Status: ${visit.status}`);
+    });
+
+    document.getElementById("btnQueueOffline").addEventListener("click", () => {
+      const id = Number(document.getElementById("verifyDestSelect").value);
+      const dest = state.destinations.find(d => d.id === id);
+      const item = buildVisitPayload(dest, true);
+      item.status = "Submitted";
+      state.offlineQueue.push(item);
+      state.statuses[dest.id] = "Submitted";
+      addAudit(`Oflayn navbatga qo‘shildi: ${dest.name}`, state.user.name);
+      saveState();
+      renderAll();
+      showToast("Oflayn navbatga saqlandi");
+    });
+
+    document.getElementById("btnSyncOffline").addEventListener("click", () => {
+      if (!state.offlineQueue.length) {
+        showToast("Navbat bo‘sh");
+        return;
+      }
+      while (state.offlineQueue.length) {
+        const item = state.offlineQueue.shift();
+        item.status = "Under Review";
+        item.reason = "Oflayn sync — admin tekshiruvida";
+        state.visits.unshift(item);
+        state.statuses[item.destId] = "Under Review";
+      }
+      addAudit("Oflayn tashriflar sinxronlandi (Under Review)", "System");
+      saveState();
+      renderAll();
+      showToast("Sinxronlandi");
+    });
+
+    function updateOfflineInfo() {
+      document.getElementById("offlineQueueInfo").textContent = `Navbatda ${state.offlineQueue.length} ta tashrif bor.`;
+    }
+
+    function renderAchievements() {
+      const stats = getCategoryStats();
+      document.getElementById("categoryProgressGrid").innerHTML = stats.map(s => {
+        const pct = Math.round((s.verified / s.total) * 100);
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3>${s.cat}</h3>
+              <span class="pill accent">${s.verified} / ${s.total}</span>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderFinisher(allVerified) {
+      const catStats = getCategoryStats();
+      const catsOk = catStats.every(c => c.verified === c.total);
+      const checks = [
+        { ok: getVerifiedCount() === 18, text: `18/18 manzil Verified (${getVerifiedCount()}/18)` },
+        { ok: catsOk, text: "Har bir kategoriya 3/3" },
+        { ok: allVerified && Boolean(state.finisherId), text: `Finisher ID: ${state.finisherId || "Hali berilmagan"}` }
+      ];
+      document.getElementById("finisherChecklist").innerHTML = checks.map(c =>
+        `<div class="pill ${c.ok ? "accent" : ""}">${c.ok ? "✓" : "•"} ${c.text}</div>`
+      ).join("");
+
+      document.getElementById("btnOrderMedal").disabled = !allVerified;
+      document.getElementById("btnPrintCert").disabled = !allVerified;
+      document.getElementById("certHolderName").textContent = state.user.name;
+      document.getElementById("certId").textContent = state.finisherId || "UT-2026-PENDING";
+      document.getElementById("certStatusText").textContent = allVerified
+        ? "Tabriklaymiz! 18/18 Verified tasdiqlandi. Sertifikat va medal buyurtmasi faol."
+        : "18/18 Verified holatga yetilgach, administrator tasdig‘i bilan Finisher ID faollashadi.";
+    }
+
+    document.getElementById("medalOrderForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!syncFinisherStatus()) return;
+      const order = {
+        id: "ORD-" + Math.floor(1000 + Math.random() * 9000),
+        fullName: document.getElementById("orderFullName").value.trim(),
+        phone: document.getElementById("orderPhone").value.trim(),
+        city: document.getElementById("orderCity").value.trim(),
+        finisherId: state.finisherId,
+        status: "Pending Review"
+      };
+      state.orders.unshift(order);
+      addAudit(`Medal buyurtmasi: ${order.id} (${order.finisherId})`, order.fullName);
+      saveState();
+      renderAll();
+      showToast("Medal buyurtmasi qabul qilindi");
+    });
+
+    document.getElementById("btnPrintCert").addEventListener("click", () => window.print());
+
+    // Admin actions
+    function adminDecideVisit(visitId, decision) {
+      const v = state.visits.find(x => x.visitId === visitId);
+      if (!v) return;
+      v.status = decision;
+      state.statuses[v.destId] = decision;
+      addAudit(`Admin qarori: ${visitId} (${v.destName}) → ${decision}`);
+      saveState();
+      renderAll();
+      showToast(`${visitId}: ${decision}`);
+    }
+
+    document.getElementById("btnDemoVerifyAll").addEventListener("click", () => {
+      state.destinations.forEach(d => { state.statuses[d.id] = "Verified"; });
+      addAudit("Demo: barcha 18/18 manzil Verified qilindi");
+      saveState();
+      renderAll();
+      showToast("18/18 Verified faollashdi");
+    });
+
+    document.getElementById("btnResetDemo").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      saveState();
+      renderAll();
+      showToast("Demo ma’lumotlar tozalandi");
+    });
+
+    document.getElementById("btnAddDestModal").addEventListener("click", () => {
+      document.getElementById("destModalTitle").textContent = "Yangi manzil qo‘shish (Admin)";
+      document.getElementById("destModalContent").innerHTML = `
+        <form id="addDestForm" class="form-grid">
+          <div><label>Nomi</label><input id="ndName" required /></div>
+          <div><label>Kategoriya</label><select id="ndCat">${CATEGORIES.map(c => `<option>${c}</option>`).join("")}</select></div>
+          <div><label>Hudud</label><input id="ndRegion" value="Toshkent viloyati" required /></div>
+          <div><label>Balandlik</label><input id="ndElev" value="2,500 m" required /></div>
+          <div><label>Latitude</label><input type="number" step="any" id="ndLat" value="41.50" required /></div>
+          <div><label>Longitude</label><input type="number" step="any" id="ndLng" value="70.05" required /></div>
+          <div style="grid-column:1/-1;"><button type="submit" class="btn primary">Saqlash (Audit Logga yoziladi)</button></div>
+        </form>
+      `;
+      document.getElementById("destModal").classList.add("open");
+      document.getElementById("addDestForm").addEventListener("submit", ev => {
+        ev.preventDefault();
+        const name = document.getElementById("ndName").value.trim();
+        addAudit(`Yangi manzil so‘rovi: ${name} (${document.getElementById("ndCat").value})`);
+        saveState();
+        closeModal("destModal");
+        renderAll();
+        showToast("Audit Logga qo‘shildi");
+      });
+    });
+
+    function renderAdmin() {
+      document.getElementById("adminVisitsBody").innerHTML = state.visits.length
+        ? state.visits.map(v => `
+          <tr>
+            <td class="mono">${v.visitId}</td>
+            <td>${v.user} <span class="muted mono">(${v.explorerId})</span></td>
+            <td>${v.destName}</td>
+            <td class="mono">${v.gps ? `${v.gps.lat.toFixed(3)},${v.gps.lng.toFixed(3)} (±${v.gps.acc}m)` : "GPS yo‘q"} · ${v.photoName ? "Foto ✓" : "Foto ✕"}</td>
+            <td><span class="badge st-${v.status.replace(/ /g, "\ ")}">${v.status}</span></td>
+            <td style="white-space:nowrap;">
+              <button class="btn ok" onclick="adminDecideVisit('${v.visitId}','Verified')">Verify</button>
+              <button class="btn bad" onclick="adminDecideVisit('${v.visitId}','Rejected')">Reject</button>
+            </td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="6" class="muted">Hali tashrif urinishlari yo‘q.</td></tr>`;
+
+      document.getElementById("adminOrdersBody").innerHTML = state.orders.length
+        ? state.orders.map(o => `<tr><td class="mono">${o.id}</td><td>${o.fullName}</td><td class="mono">${o.finisherId}</td><td>${o.status}</td></tr>`).join("")
+        : `<tr><td colspan="4" class="muted">Buyurtmalar yo‘q.</td></tr>`;
+
+      document.getElementById("adminAuditBody").innerHTML = state.auditLog.map(a =>
+        `<tr><td class="mono">${a.time}</td><td>${a.admin}</td><td>${a.action}</td></tr>`
+      ).join("");
+    }
+
+    // Auth modal
+    document.getElementById("openAuthBtn").addEventListener("click", () => {
+      document.getElementById("authName").value = state.user.name;
+      document.getElementById("authContact").value = state.user.contact;
+      document.getElementById("authConsent").checked = state.user.consent;
+      document.getElementById("authModal").classList.add("open");
+    });
+    document.getElementById("authForm").addEventListener("submit", e => {
+      e.preventDefault();
+      state.user.name = document.getElementById("authName").value.trim();
+      state.user.contact = document.getElementById("authContact").value.trim();
+      state.user.consent = document.getElementById("authConsent").checked;
+      addAudit(`Profil yangilandi: ${state.user.name}`, state.user.name);
+      saveState();
+      closeModal("authModal");
+      renderAll();
+      showToast("Profil saqlandi");
+    });
+
+    // Export JSON
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `unlimited-trail-${state.user.explorerId}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Leaflet Map
+    function initMap() {
+      if (mapObj) { setTimeout(() => mapObj.invalidateSize(), 120); return; }
+      mapObj = L.map("map").setView([41.25, 69.85], 7);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(mapObj);
+      updateMapMarkers();
+    }
+
+    function updateMapMarkers() {
+      if (!mapObj) return;
+      mapMarkers.forEach(m => m.remove());
+      mapMarkers = [];
+      const filtered = state.destinations.filter(d => mapCatFilter === "All" || d.category === mapCatFilter);
+      filtered.forEach(d => {
+        const st = state.statuses[d.id] || "Locked";
+        const color = st === "Verified" ? "#15803d" : st === "Rejected" ? "#b91c1c" : st === "Locked" ? "#8b1e2d" : "#b45309";
+        const circle = L.circleMarker([d.lat, d.lng], { radius: 9, color: "#fff", weight: 2, fillColor: color, fillOpacity: 0.92 }).addTo(mapObj);
+        circle.on("click", () => {
+          document.getElementById("mapSelectedCard").innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <div class="dest-code">${d.code} · ${d.category}</div>
+                <h3>${d.name} <span class="badge st-${st.replace(/ /g, "\ ")}">${st}</span></h3>
+                <p class="muted">${d.region} · ${d.elevation} · Radius: ${d.radius} m · <span class="mono">${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}</span></p>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn" onclick="openDestDetail(${d.id})">Batafsil</button>
+                <button class="btn primary" onclick="startVerifyFor(${d.id})">Verify Visit</button>
+              </div>
+            </div>
+          `;
+        });
+        mapMarkers.push(circle);
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
